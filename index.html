@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emotion Music Recommender</title>
+    <style>
+      :root {
+        --bg: #f8faff;
+        --card: #ffffff;
+        --border: #e3e8f7;
+        --text: #2c3e50;
+        --muted: #6b7c93;
+        --primary: #4a90e2;
+        --accent: #5ba3f5;
+        --shadow: rgba(74, 144, 226, 0.1);
+      }
+
+      * { 
+        box-sizing: border-box; 
+        margin: 0;
+        padding: 0;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+
+      body {
+        font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, sans-serif;
+        color: var(--text);
+        background: linear-gradient(135deg, #f8faff 0%, #e8f2ff 100%);
+        min-height: 100vh;
+        line-height: 1.6;
+      }
+
+      .hero { 
+        padding: 60px 16px 40px; 
+        text-align: center;
+        animation: fadeIn 0.8s ease;
+      }
+
+      .hero h1 { 
+        font-size: 2.8rem; 
+        font-weight: 700;
+        background: linear-gradient(135deg, #4a90e2 0%, #5ba3f5 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 12px;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      .hero p { 
+        color: var(--muted); 
+        font-size: 1.1rem;
+        animation: fadeIn 1s ease 0.2s both;
+      }
+
+      .container { 
+        max-width: 980px; 
+        margin: 0 auto; 
+        padding: 24px; 
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 4px 20px var(--shadow);
+        transition: all 0.3s ease;
+        animation: fadeIn 0.6s ease;
+      }
+
+      .card:hover {
+        box-shadow: 0 8px 30px var(--shadow);
+        transform: translateY(-2px);
+      }
+
+      .upload-card { 
+        margin-bottom: 24px; 
+      }
+
+      .upload-area {
+        position: relative;
+        border: 2px dashed var(--border);
+        border-radius: 16px;
+        padding: 48px 32px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        background: linear-gradient(135deg, #f8faff 0%, #ffffff 100%);
+      }
+
+      .upload-area:hover {
+        border-color: var(--primary);
+        background: linear-gradient(135deg, #f0f7ff 0%, #ffffff 100%);
+        transform: scale(1.01);
+      }
+
+      .upload-area.dragover { 
+        border-color: var(--accent); 
+        background: linear-gradient(135deg, #e8f4ff 0%, #f0f9ff 100%);
+        transform: scale(1.02);
+      }
+
+      .upload-area .icon { 
+        font-size: 3rem;
+        display: inline-block;
+        animation: pulse 2s ease-in-out infinite;
+      }
+
+      .upload-instructions h2 { 
+        margin: 16px 0 8px;
+        color: var(--text);
+        font-size: 1.4rem;
+        font-weight: 600;
+      }
+
+      .upload-instructions p { 
+        color: var(--muted); 
+        font-size: 1rem;
+      }
+
+      .upload-area input[type="file"] {
+        position: absolute; 
+        inset: 0; 
+        opacity: 0; 
+        cursor: pointer;
+      }
+
+      .preview { 
+        margin-top: 24px; 
+        display: flex; 
+        justify-content: center;
+        animation: fadeIn 0.5s ease;
+      }
+
+      .preview img { 
+        max-width: 100%; 
+        width: 380px; 
+        border-radius: 16px; 
+        border: 2px solid var(--border);
+        box-shadow: 0 4px 20px var(--shadow);
+        animation: fadeIn 0.6s ease;
+      }
+
+      .result-card { 
+        margin: 24px 0;
+        animation: slideIn 0.6s ease;
+      }
+
+      .result-header { 
+        display: flex; 
+        align-items: center; 
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .result-header h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+      }
+
+      .chip {
+        padding: 8px 16px; 
+        border-radius: 999px; 
+        font-weight: 600; 
+        font-size: 0.9rem;
+        border: 2px solid;
+        animation: pulse 1.5s ease-in-out;
+        transition: all 0.3s ease;
+      }
+
+      .chip:hover {
+        transform: scale(1.05);
+      }
+
+      .chip.happy { background: #e8f9f0; border-color: #52c98e; color: #1d7a4f; }
+      .chip.sad { background: #e8f2ff; border-color: #6ba3d9; color: #2c5a8a; }
+      .chip.neutral { background: #f0f2f7; border-color: #8b96ab; color: #4a5568; }
+      .chip.angry { background: #ffe8e8; border-color: #ff7b7b; color: #c53030; }
+      .chip.fear { background: #e6f7fb; border-color: #5bc2de; color: #2980a3; }
+      .chip.disgust { background: #f0fae8; border-color: #87d35a; color: #4a7a2c; }
+      .chip.surprise { background: #f5e8ff; border-color: #b88ad8; color: #7a3ba3; }
+
+      #confidence-text {
+        color: var(--muted);
+        font-size: 1rem;
+        animation: fadeIn 0.8s ease;
+      }
+
+      .playlists-card {
+        animation: slideIn 0.8s ease;
+      }
+
+      .playlists-card h2 { 
+        margin-bottom: 20px;
+        font-size: 1.5rem;
+        font-weight: 600;
+      }
+
+      .grid { 
+        display: grid; 
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
+        gap: 20px; 
+      }
+
+      .playlist-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f8faff 100%);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.6s ease;
+      }
+
+      .playlist-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px var(--shadow);
+        border-color: var(--primary);
+      }
+
+      .playlist-card h3 { 
+        margin: 0 0 16px; 
+        font-size: 1.2rem;
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .actions { 
+        display: flex; 
+        flex-direction: column;
+        gap: 10px; 
+      }
+
+      .btn { 
+        text-decoration: none; 
+        color: var(--muted);
+        background: #f8faff;
+        padding: 12px 16px; 
+        border-radius: 10px; 
+        border: 1px solid var(--border);
+        font-weight: 500;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .btn:hover {
+        background: #f0f4ff;
+        border-color: var(--primary);
+        color: var(--primary);
+        transform: scale(1.02);
+      }
+
+      .btn.primary { 
+        background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+        border: none;
+        color: white;
+      }
+
+      .btn.primary:hover {
+        background: linear-gradient(135deg, #3d7ec9 0%, #4a8dd9 100%);
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+      }
+
+      .footer { 
+        text-align: center; 
+        color: var(--muted); 
+        padding: 32px;
+        animation: fadeIn 1s ease;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 768px) {
+        .hero h1 { font-size: 2rem; }
+        .card { padding: 20px; }
+        .grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-content">
+        <h1>Emotion Music Recommender</h1>
+        <p>Upload a face image to detect the emotion and get tailored playlists.</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card upload-card">
+        <div class="upload-area" id="upload-area">
+          <div class="upload-instructions">
+            <span class="icon">📷</span>
+            <h2>Drag & Drop an image here</h2>
+            <p>or click to select a file</p>
+          </div>
+          <input type="file" id="file-input" accept="image/*" />
+        </div>
+
+        <div class="preview" id="preview" hidden>
+          <img id="preview-img" alt="Preview" />
+        </div>
+      </section>
+
+      <section class="card result-card" id="result-card" hidden>
+        <div class="result-header">
+          <h2>Result</h2>
+          <span class="chip" id="emotion-chip">Emotion</span>
+        </div>
+        <p id="confidence-text">Confidence: —</p>
+      </section>
+
+      <section class="card playlists-card" id="playlists-card" hidden>
+        <h2>Recommended Playlists</h2>
+        <div class="grid" id="playlists-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Built with ❤️ for better vibes</p>
+    </footer>
+
+    <script>
+      const uploadArea = document.getElementById('upload-area');
+      const fileInput = document.getElementById('file-input');
+      const preview = document.getElementById('preview');
+      const previewImg = document.getElementById('preview-img');
+      const resultCard = document.getElementById('result-card');
+      const emotionChip = document.getElementById('emotion-chip');
+      const confidenceText = document.getElementById('confidence-text');
+      const playlistsCard = document.getElementById('playlists-card');
+      const playlistsGrid = document.getElementById('playlists-grid');
+
+      uploadArea.addEventListener('click', () => fileInput.click());
+      uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+      });
+      uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+      uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      async function handleFile(file) {
+        // Preview
+        const url = URL.createObjectURL(file);
+        previewImg.src = url;
+        preview.hidden = false;
+
+        // Reset
+        resultCard.hidden = true;
+        playlistsCard.hidden = true;
+        playlistsGrid.innerHTML = '';
+
+        // Upload
+        const formData = new FormData();
+        formData.append('image', file);
+        try {
+          const res = await fetch('/predict', { method: 'POST', body: formData });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Prediction failed');
+
+          // Show result
+          emotionChip.textContent = capitalize(data.emotion);
+          emotionChip.className = 'chip ' + data.emotion;
+          confidenceText.textContent = `Confidence: ${data.confidence}%`;
+          resultCard.hidden = false;
+
+          // Show playlists
+          data.playlists.forEach((p, index) => {
+            const card = document.createElement('div');
+            card.className = 'playlist-card';
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.innerHTML = `
+              <h3>${p.name}</h3>
+              <div class="actions">
+                <a href="${p.spotify}" target="_blank" class="btn primary">Open in Spotify</a>
+                <a href="${p.youtube_music}" target="_blank" class="btn">YouTube Music</a>
+              </div>
+            `;
+            playlistsGrid.appendChild(card);
+          });
+          playlistsCard.hidden = false;
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      function capitalize(s) {
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
+    </script>
+  </body>
+</html>
